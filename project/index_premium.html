@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>💖 Wiadomość</title>
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+body{
+    background: radial-gradient(circle at top,#0b1020,#05060f);
+    color:white;
+    overflow:hidden;
+}
+
+/* ===== BACKGROUND ===== */
+
+.stars,.hearts{
+    position:fixed;
+    inset:0;
+    pointer-events:none;
+}
+
+.stars{z-index:-2;}
+.hearts{z-index:-1;}
+
+.star{
+    position:absolute;
+    width:2px;
+    height:2px;
+    background:white;
+    border-radius:50%;
+    opacity:0.6;
+}
+
+.heart-bg{
+    position:absolute;
+    animation:float 12s linear infinite;
+    opacity:0.5;
+}
+
+@keyframes float{
+    from{transform:translateY(110vh);}
+    to{transform:translateY(-120px);}
+}
+
+/* ===== LOCK SCREEN ===== */
+
+.lock{
+    position:fixed;
+    inset:0;
+    background:linear-gradient(rgba(0,0,0,.4),rgba(0,0,0,.7)),
+    url("foto.jpg");
+    background-size:cover;
+    background-position:center;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    align-items:center;
+    z-index:100;
+    text-align:center;
+}
+
+#clock{
+    font-size:70px;
+    font-weight:200;
+}
+
+#date{
+    opacity:0.8;
+    margin-bottom:25px;
+}
+
+.notif{
+    width:320px;
+    background:rgba(255,255,255,0.15);
+    backdrop-filter:blur(15px);
+    padding:15px;
+    border-radius:20px;
+    text-align:left;
+}
+
+.notif b{
+    display:block;
+    margin-bottom:5px;
+}
+
+.lock button{
+    margin-top:20px;
+    padding:12px 25px;
+    border:none;
+    border-radius:20px;
+    background:white;
+    font-weight:bold;
+}
+
+/* ===== CHAT ===== */
+
+.app{
+    height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+}
+
+.chat{
+    width:420px;
+    height:85vh;
+    background:rgba(255,255,255,0.06);
+    backdrop-filter:blur(20px);
+    border-radius:30px;
+    overflow:hidden;
+    display:flex;
+    flex-direction:column;
+    border:1px solid rgba(255,255,255,0.1);
+    opacity:0;
+    transform:scale(.9);
+    transition:1s;
+}
+
+.chat.show{
+    opacity:1;
+    transform:scale(1);
+}
+
+.header{
+    padding:15px;
+    text-align:center;
+    font-weight:bold;
+    border-bottom:1px solid rgba(255,255,255,0.1);
+}
+
+.messages{
+    flex:1;
+    padding:15px;
+    overflow:auto;
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+}
+
+.msg{
+    padding:10px 14px;
+    border-radius:18px;
+    max-width:75%;
+    animation:pop .3s ease;
+}
+
+@keyframes pop{
+    from{transform:scale(.7);opacity:0;}
+    to{transform:scale(1);opacity:1;}
+}
+
+.me{background:#ff4d88;align-self:flex-end;}
+.her{
+    background:rgba(255,255,255,.15);
+    box-shadow:0 0 15px rgba(255,255,255,.15);
+}
+
+/* typing 3 dots */
+.typing{
+    display:flex;
+    gap:4px;
+    padding:10px;
+}
+
+.dot{
+    width:6px;
+    height:6px;
+    background:white;
+    border-radius:50%;
+    animation:bounce 1s infinite;
+}
+
+.dot:nth-child(2){animation-delay:.2s}
+.dot:nth-child(3){animation-delay:.4s}
+
+@keyframes bounce{
+    0%,100%{transform:translateY(0);opacity:.4;}
+    50%{transform:translateY(-4px);opacity:1;}
+}
+
+.inputBox{
+    display:flex;
+    padding:10px;
+    gap:10px;
+}
+
+input{
+    flex:1;
+    padding:12px;
+    border:none;
+    border-radius:15px;
+    outline:none;
+}
+
+button{
+    border:none;
+    border-radius:15px;
+    padding:12px 16px;
+    background:#ff4d88;
+    color:white;
+    font-weight:bold;
+}
+
+/* ===== FINAL ===== */
+
+.final{
+    position:fixed;
+    inset:0;
+    background:radial-gradient(circle,#111827,#000);
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    flex-direction:column;
+    opacity:0;
+    pointer-events:none;
+    transition:1s;
+    text-align:center;
+}
+
+.final.show{
+    opacity:1;
+    pointer-events:auto;
+}
+
+.big{
+    font-size:2.8rem;
+    color:#ff80bf;
+}
+
+/* hearts */
+.heart{
+    position:fixed;
+    font-size:20px;
+    animation:fall 5s linear forwards;
+}
+
+@keyframes fall{
+    from{transform:translateY(-10vh);}
+    to{transform:translateY(110vh);}
+}
+#bear{
+    position:fixed;
+    bottom:20px;
+    left:-80px;
+    font-size:60px;
+    z-index:50;
+    transition:2s ease;
+    filter: drop-shadow(0 0 10px rgba(255,255,255,0.3));
+}
+.avatar{
+    width:40px;
+    height:40px;
+    border-radius:50%;
+    margin-right:10px;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="stars" id="stars"></div>
+<div class="hearts" id="hearts"></div>
+<div id="bear">🧸</div>
+
+<!-- LOCK -->
+<div class="lock" id="lock">
+
+    <div id="clock">21:37</div>
+    <div id="date">Poniedziałek</div>
+    <div style="font-size:14px;opacity:.8;margin-bottom:15px;">
+🔒 Face ID
+</div>
+
+    <div class="notif">
+        <b>Wiadomość</b>
+        Hej ❤️ Mogę zadać Ci kilka pytań?
+    </div>
+
+    <button onclick="unlock()">Otwórz</button>
+</div>
+
+<!-- CHAT -->
+<div class="app">
+<div class="chat" id="chat">
+
+<div class="header">
+    <img src="kotek.jpg" class="avatar">
+<span>❤️ Janek<
+</div>
+
+<div class="messages" id="messages">
+
+<div class="msg her">
+Hej ❤️
+</div>
+
+<div class="msg her">
+Czy mogę zadać Ci kilka pytań? 😊
+</div>
+
+</div>
+
+<div class="inputBox" id="inputBox">
+<input id="input" placeholder="Napisz odpowiedź...">
+<button onclick="send()">Wyślij</button>
+</div>
+
+</div>
+</div>
+<!-- FINAL -->
+<div class="final" id="finalQuestion">
+
+    <div class="big">💖 OSTATNIE PYTANIE 💖</div>
+
+    <h2>Czy pójdziesz ze mną na randkę?</h2>
+
+    <div style="margin-top:25px;">
+        <button onclick="yesFinal()">TAK ❤️</button>
+        <button id="noBtn" onclick="noFinal()">NIE 😅</button>
+    </div>
+
+</div>
+<script>
+
+let step = 0;
+
+function unlock(){
+    document.getElementById("lock").style.display="none";
+    document.getElementById("chat").classList.add("show");
+    moveBear("20px","20px");
+}
+
+function send(){
+
+    const input = document.getElementById("input");
+    if(!input.value) return;
+
+    add(input.value,"me");
+    input.value="";
+
+    typing();
+    setTimeout(nextQuestion,1200);
+
+}
+
+function add(text,type){
+    let d=document.createElement("div");
+    d.className="msg "+type;
+    d.innerText=text;
+    document.getElementById("messages").appendChild(d);
+}
+
+function typing(){
+
+    let t=document.createElement("div");
+    t.className="typing";
+
+    t.innerHTML=`<div class="dot"></div><div class="dot"></div><div class="dot"></div>`;
+
+    document.getElementById("messages").appendChild(t);
+
+    setTimeout(()=>t.remove(),1200);
+}
+
+function nextQuestion(){
+
+    step++;
+
+    if(step===1){
+        add("Okii ❤️","her");
+        setTimeout(()=>add("🌴 Gdzie chciałabyś pojechać?","her"),500);
+    }
+
+    else if(step===2){
+        add("Okej ❤️","her");
+        setTimeout(()=>add("🍕 Ulubione jedzenie?","her"),500);
+    }
+
+    else if(step===3){
+        add("Okejjjjj ❤️","her");
+        setTimeout(()=>add("💕 Co we mnie lubisz?","her"),500);
+    }
+
+    else{
+        document.getElementById("inputBox").remove();
+        document.getElementById("finalQuestion").classList.add("show");
+    }
+}
+/* stars */
+for(let i=0;i<120;i++){
+    let s=document.createElement("div");
+    s.className="star";
+    s.style.left=Math.random()*100+"%";
+    s.style.top=Math.random()*100+"%";
+    document.getElementById("stars").appendChild(s);
+}
+
+/* hearts */
+for(let i=0;i<25;i++){
+    let h=document.createElement("div");
+    h.className="heart-bg";
+    h.innerHTML="❤️";
+
+    h.style.position="absolute";
+    h.style.left=Math.random()*100+"vw";
+    h.style.top=Math.random()*100+"vh";
+    h.style.fontSize=(12+Math.random()*22)+"px";
+    h.style.opacity="0.4";
+    h.style.animationDuration=(6+Math.random()*6)+"s";
+
+    document.getElementById("hearts").appendChild(h);
+}
+function yesFinal(){
+    document.getElementById("finalQuestion").innerHTML=`
+        <div class="big">🥰 SUPER!</div>
+        <p style="margin-top:10px;">
+            Bardzo się cieszę ❤️<br>
+            Nie mogę się doczekać naszego spotkania
+        </p>
+    `;
+}
+
+function noFinal(btn){
+
+    const b=document.getElementById("noBtn");
+
+    b.style.position="absolute";
+    b.style.left=Math.random()*70+"%";
+    b.style.top=Math.random()*70+"%";
+}
+function moveBear(x, y){
+    const bear = document.getElementById("bear");
+    bear.style.left = x;
+    bear.style.bottom = y;
+}
+
+</script>
+
+</body>
+</html>
